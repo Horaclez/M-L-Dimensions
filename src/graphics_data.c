@@ -130,8 +130,14 @@ static void build_ui_tiles(void) {
     volatile uint32_t* cbb1 = CHAR_BLOCK_PTR(1);
     uint8_t glyph[8][8];
 
+    /* Tile 0 DEBE ser 100% transparente (indice 0) para que gfx_clear_ui_layer deje ver el juego */
+    for (int y = 0; y < 8; y++)
+        for (int x = 0; x < 8; x++)
+            glyph[y][x] = 0;
+    write_tile_4bpp(cbb1, 0, glyph);
+
     for (int opaque = 0; opaque <= 1; opaque++) {
-        int base = opaque ? 0 : 80;
+        int base = opaque ? 1 : 80;
         uint8_t bg_idx = opaque ? 13 : 0;
 
         for (int ch = 0; ch < 64; ch++) {
@@ -160,14 +166,13 @@ static void build_ui_tiles(void) {
         }
     }
 
-    /* Marco 9-slice estilo Mario & Luigi: Superstar Saga (tiles 64..72)
-     * 64: TL, 65: Top, 66: TR, 67: Left, 68: Fill, 69: Right, 70: BL, 71: Bottom, 72: BR */
+    /* Marco 9-slice estilo Mario & Luigi: Superstar Saga (tiles 65..73) */
     for (int piece = 0; piece < 9; piece++) {
-        int py_zone = piece / 3; /* 0: top, 1: mid, 2: bot */
-        int px_zone = piece % 3; /* 0: left, 1: mid, 2: right */
+        int py_zone = piece / 3;
+        int px_zone = piece % 3;
         for (int y = 0; y < 8; y++) {
             for (int x = 0; x < 8; x++) {
-                uint8_t c = 13; /* Interior azul marino solido */
+                uint8_t c = 13;
 
                 bool is_top    = (py_zone == 0 && y < 4);
                 bool is_bottom = (py_zone == 2 && y >= 4);
@@ -175,17 +180,16 @@ static void build_ui_tiles(void) {
                 bool is_right  = (px_zone == 2 && x >= 4);
 
                 if (is_top || is_bottom || is_left || is_right) {
-                    c = 11; /* Borde crema dorado */
+                    c = 11;
                     if ((py_zone == 0 && y == 0) || (py_zone == 2 && y == 7) ||
                         (px_zone == 0 && x == 0) || (px_zone == 2 && x == 7)) {
-                        c = 4; /* Contorno oscuro exterior */
+                        c = 4;
                     } else if ((py_zone == 0 && y == 3) || (py_zone == 2 && y == 4) ||
                                (px_zone == 0 && x == 3) || (px_zone == 2 && x == 4)) {
-                        c = 12; /* Bisel interior */
+                        c = 12;
                     }
                 }
 
-                /* Esquinas redondeadas limpias */
                 if (py_zone == 0 && px_zone == 0 && x + y < 2) c = 0;
                 if (py_zone == 0 && px_zone == 2 && (7 - x) + y < 2) c = 0;
                 if (py_zone == 2 && px_zone == 0 && x + (7 - y) < 2) c = 0;
@@ -194,10 +198,10 @@ static void build_ui_tiles(void) {
                 glyph[y][x] = c;
             }
         }
-        write_tile_4bpp(cbb1, 64 + piece, glyph);
+        write_tile_4bpp(cbb1, 65 + piece, glyph);
     }
 
-    /* Barra de HP/BP (73: vacia, 74: llena verde/oro, 75: llena roja) */
+    /* Barra de HP/BP (74: vacia, 75: llena verde/oro, 76: llena roja) */
     for (int b = 0; b < 3; b++) {
         for (int y = 0; y < 8; y++) {
             for (int x = 0; x < 8; x++) {
@@ -206,7 +210,7 @@ static void build_ui_tiles(void) {
                 else glyph[y][x] = 13;
             }
         }
-        write_tile_4bpp(cbb1, 73 + b, glyph);
+        write_tile_4bpp(cbb1, 74 + b, glyph);
     }
 }
 
@@ -1105,7 +1109,7 @@ void gfx_draw_text_opaque(int tx, int ty, const char* str) {
         if (x < 0) continue;
         char c = str[i];
         if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
-        int idx = (c >= 32 && c <= 95) ? (c - 32) : 0;
+        int idx = (c >= 32 && c <= 95) ? (1 + (c - 32)) : 1;
         sbb30[ty * 32 + x] = (uint16_t)idx;
     }
 }
@@ -1146,7 +1150,7 @@ void gfx_draw_box(int tx, int ty, int w, int h) {
             int x = tx + dx;
             if (x < 0 || x >= 30) continue;
             int px = (dx == 0) ? 0 : ((dx == w - 1) ? 2 : 1);
-            sbb30[y * 32 + x] = (uint16_t)(64 + py * 3 + px);
+            sbb30[y * 32 + x] = (uint16_t)(65 + py * 3 + px);
         }
     }
 }
@@ -1157,10 +1161,10 @@ void gfx_draw_hp_bar(int tx, int ty, int cur, int max) {
     int filled = (cur * 6 + max - 1) / max;
     if (filled < 0) filled = 0;
     if (filled > 6) filled = 6;
-    uint16_t fill_tile = (cur * 3 <= max) ? 75 : 74;
+    uint16_t fill_tile = (cur * 3 <= max) ? 76 : 75;
     for (int i = 0; i < 6; i++) {
         if (tx + i < 30 && ty >= 0 && ty < 20) {
-            sbb30[ty * 32 + (tx + i)] = (i < filled) ? fill_tile : 73;
+            sbb30[ty * 32 + (tx + i)] = (i < filled) ? fill_tile : 74;
         }
     }
 }

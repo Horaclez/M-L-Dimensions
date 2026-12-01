@@ -62,11 +62,11 @@ void tandem_cycle_unlocked_duo(WorldState* ws, const HeroStats roster[NUM_HEROES
 const char* room_get_name(RoomId room) {
     switch (room) {
         case ROOM_HUB:   return "NEXO ESTELAR";
-        case ROOM_SMB1:  return "DIM 1: MARIO BROS 8B";
-        case ROOM_SMB3:  return "DIM 2: MARIO 3 TEATRO";
-        case ROOM_SMW:   return "DIM 3: MARIO WORLD 16B";
-        case ROOM_YOSHI: return "DIM 4: YOSHI CRAYON";
-        case ROOM_VOID:  return "DIM 5: VACIO VORTEXIA";
+        case ROOM_SMB1:  return "DIM1: MARIO 8-BIT";
+        case ROOM_SMB3:  return "DIM2: MARIO 3 NES";
+        case ROOM_SMW:   return "DIM3: WORLD 16BIT";
+        case ROOM_YOSHI: return "DIM4: YOSHI ISLAND";
+        case ROOM_VOID:  return "DIM5: VORTEXIA";
         default:         return "ZONA DESCONOCIDA";
     }
 }

@@ -238,7 +238,7 @@ void overworld_init(WorldState* ws, HeroStats roster[NUM_HEROES], EnemyEntity en
     for (int i = 0; i < NUM_DIMENSIONS; i++) ws->shards_collected[i] = false;
     ws->total_shards = 0;
     ws->defeated_count = 0;
-    ws->toast_msg = "A/B:SALTAR  R:HABILIDAD  L:DUO";
+    ws->toast_msg = "A:SALTO B:DUO R:HAB L:CAMBIO";
     ws->toast_timer = 210;
 
     for (int r = 0; r < NUM_ROOMS; r++) {
@@ -472,7 +472,7 @@ static void use_field_skill(WorldState* ws, HeroStats roster[NUM_HEROES]) {
     (void)roster;
 }
 
-static void render_overworld(const WorldState* ws, const HeroStats roster[NUM_HEROES], const EnemyEntity enemies[]) {
+void overworld_render(const WorldState* ws, const HeroStats roster[NUM_HEROES], const EnemyEntity enemies[]) {
     /* Actualizar scroll suave de camara (BG0 y parallax BG2) */
     REG_BG0HOFS = (uint16_t)ws->cam_x;
     REG_BG0VOFS = (uint16_t)ws->cam_y;
@@ -483,11 +483,11 @@ static void render_overworld(const WorldState* ws, const HeroStats roster[NUM_HE
     /* HUD superior compacto estilo Superstar Saga */
     gfx_draw_box(0, 0, 30, 3);
     gfx_draw_text_opaque(1, 1, room_get_name(ws->current_room));
-    gfx_draw_text_opaque(21, 1, "FR:");
-    gfx_draw_int(24, 1, ws->total_shards);
-    gfx_draw_text_opaque(25, 1, "/5");
-    gfx_draw_text_opaque(27, 1, "$");
-    gfx_draw_int(28, 1, ws->coins > 99 ? 99 : ws->coins);
+    gfx_draw_text_opaque(19, 1, "FR:");
+    gfx_draw_int(22, 1, ws->total_shards);
+    gfx_draw_text_opaque(23, 1, "/5");
+    gfx_draw_text_opaque(26, 1, "$");
+    gfx_draw_int(27, 1, ws->coins > 99 ? 99 : ws->coins);
 
     /* Barra inferior contextual */
     gfx_draw_box(0, 16, 30, 4);
@@ -501,7 +501,7 @@ static void render_overworld(const WorldState* ws, const HeroStats roster[NUM_HE
     if (ws->toast_timer > 0 && ws->toast_msg) {
         gfx_draw_text_opaque(1, 18, ws->toast_msg);
     } else {
-        gfx_draw_text_opaque(1, 18, "A:SALTO R:HAB L:DUO START:MENU");
+        gfx_draw_text_opaque(1, 18, "A:SALTO R:HAB L:DUO STR:MENU");
     }
 
     gfx_hide_all_sprites();
@@ -880,5 +880,5 @@ void overworld_update(WorldState* ws, HeroStats roster[NUM_HEROES], EnemyEntity 
         }
     }
 
-    render_overworld(ws, roster, enemies);
+    overworld_render(ws, roster, enemies);
 }

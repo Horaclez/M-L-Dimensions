@@ -236,6 +236,7 @@ int main(void) {
                 break;
 
             case STATE_DIALOGUE:
+                overworld_render(&ws, roster, enemies);
                 render_dialogue_overlay(&ws);
                 if (hw_key_hit(KEY_A) || hw_key_hit(KEY_B)) {
                     ws.state = STATE_OVERWORLD;

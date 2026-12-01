@@ -332,6 +332,7 @@ void sfx_play_menu(void);
 /* Subsistema de Exploracion Metroidvania (src/overworld.c) */
 void overworld_init(WorldState* ws, HeroStats roster[NUM_HEROES], EnemyEntity enemies[]);
 void overworld_enter_room(WorldState* ws, RoomId room, int spawn_x, int spawn_y);
+void overworld_render(const WorldState* ws, const HeroStats roster[NUM_HEROES], const EnemyEntity enemies[]);
 void overworld_update(WorldState* ws, HeroStats roster[NUM_HEROES], EnemyEntity enemies[], BattleState* bs);
 void overworld_open_dialogue(WorldState* ws, const char* speaker, const char* l0, const char* l1, const char* l2, const char* l3);
 
