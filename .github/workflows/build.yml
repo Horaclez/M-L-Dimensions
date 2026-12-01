@@ -1,0 +1,42 @@
+name: Compilar ROM GBA (Mario & Luigi Dimensional)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-gba:
+    name: Compilar .gba con devkitARM
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Compilar ROM GBA
+        run: |
+          make clean
+          make
+
+      - name: Verificar ROM
+        run: |
+          ls -lh MarioLuigiDimensional.gba
+
+      - name: Subir Artifact (.gba para R36S / emulador)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarioLuigiDimensional-GBA
+          path: MarioLuigiDimensional.gba
+          if-no-files-found: error
+
+      - name: Publicar Release en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mario & Luigi Fragmentos Dimensionales (Build ${{ github.run_number }})
+          files: MarioLuigiDimensional.gba
